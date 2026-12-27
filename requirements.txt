@@ -1,0 +1,8 @@
+streamlit
+python-dotenv
+google-genai
+supabase
+st-copy-button
+reportlab
+streamlit-mic-recorder
+pyttsx3

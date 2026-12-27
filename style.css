@@ -1,0 +1,177 @@
+/* JARVIS DARK FUTURISTIC THEME */
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+.stApp {
+    background: radial-gradient(
+        circle at top right,
+        #10243c 0%,
+        #080f1d 45%,
+        #050914 100%
+    );
+    color: #eaf6ff;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Main heading */
+h1, h2, h3 {
+    color: #e8f7ff !important;
+}
+
+h1 {
+    font-family: 'Orbitron', sans-serif !important;
+    letter-spacing: 3px;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: #080f1d;
+    border-right: 1px solid #163653;
+}
+
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2 {
+    color: #55dfff !important;
+}
+
+/* Buttons */
+.stButton > button {
+    background: linear-gradient(135deg, #123653, #075b78);
+    color: white;
+    border: 1px solid #168db5;
+    border-radius: 10px;
+    padding: 10px 15px;
+    transition: 0.25s ease;
+}
+
+.stButton > button:hover {
+    background: linear-gradient(135deg, #087fa5, #064c78);
+    border-color: #59e2ff;
+    box-shadow: 0 0 14px #087fa566;
+    color: white;
+}
+
+/* Chat input */
+.stChatInput textarea {
+    background: #101d30 !important;
+    color: white !important;
+    border: 1px solid #17658b !important;
+    border-radius: 14px !important;
+}
+
+/* Chat messages */
+[data-testid="stChatMessage"] {
+    background: #101c2c;
+    border: 1px solid #183a54;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+/* Captions */
+.stCaption {
+    color: #8daec4 !important;
+}
+
+/* Divider */
+hr {
+    border-color: #1c3c55;
+}
+
+/* Quick action cards */
+.jarvis-card {
+    background: linear-gradient(145deg, #10243a, #0a1424);
+    border: 1px solid #1a5574;
+    border-radius: 14px;
+    padding: 18px;
+    min-height: 110px;
+    margin-bottom: 10px;
+}
+
+.jarvis-card h3 {
+    color: #55dfff !important;
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.jarvis-card p {
+    color: #a9c4d8;
+    font-size: 13px;
+}
+
+/* Status */
+.jarvis-status {
+    color: #52e6bb;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+/* MOBILE RESPONSIVE DESIGN */
+
+@media only screen and (max-width: 768px) {
+
+    /* Main app spacing */
+    .block-container {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        padding-top: 15px !important;
+    }
+
+    /* Headings */
+    h1 {
+        font-size: 25px !important;
+        letter-spacing: 2px !important;
+    }
+
+    h2 {
+        font-size: 21px !important;
+    }
+
+    h3 {
+        font-size: 18px !important;
+    }
+
+    /* Buttons */
+    .stButton > button {
+        width: 100%;
+        min-height: 44px;
+        font-size: 14px;
+    }
+
+    /* Chat messages */
+    [data-testid="stChatMessage"] {
+        padding: 10px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+    }
+
+    /* Chat input */
+    .stChatInput textarea {
+        font-size: 16px !important;
+    }
+
+    /* Quick action cards */
+    .jarvis-card {
+        padding: 14px;
+        min-height: auto;
+    }
+
+    .jarvis-card h3 {
+        font-size: 15px;
+    }
+
+    .jarvis-card p {
+        font-size: 12px;
+    }
+
+    /* Sidebar */
+    section[data-testid="stSidebar"] {
+        min-width: 0 !important;
+    }
+
+    /* General text */
+    p, li {
+        font-size: 14px;
+    }
+
+}
