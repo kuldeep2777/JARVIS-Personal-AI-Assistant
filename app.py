@@ -16,6 +16,14 @@ from streamlit_mic_recorder import speech_to_text
 
 # Load environment variables
 load_dotenv()
+
+# Load Streamlit Cloud Secrets
+try:
+    for key in ["GEMINI_API_KEY", "SUPABASE_URL", "SUPABASE_KEY"]:
+        if key in st.secrets:
+            os.environ[key] = st.secrets[key]
+except Exception:
+    pass
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
