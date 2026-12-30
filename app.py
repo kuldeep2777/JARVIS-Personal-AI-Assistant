@@ -2,6 +2,7 @@
 import streamlit as st
 import os
 import pyttsx3
+import json
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -542,26 +543,25 @@ with st.sidebar:
 
     st.caption("JARVIS AI Assistant")
     st.caption("Powered by Google Gemini")
-    # TEXT TO SPEECH
-
+   # TEXT TO SPEECH - BROWSER BASED
 def speak_text(text):
+    safe_text = json.dumps(text)
 
-    try:
+    speech_html = f"""
+    <script>
+        const text = {safe_text};
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-US";
+        utterance.rate = 1;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+    </script>
+    """
 
-        engine = pyttsx3.init()
-
-        engine.setProperty("rate", 170)
-        engine.setProperty("volume", 1.0)
-
-        engine.say(text)
-
-        engine.runAndWait()
-
-        engine.stop()
-
-    except Exception as e:
-
-        st.error(f"Voice Error: {e}")
+    st.components.v1.html(
+        speech_html,
+        height=0
+    )
 # GENERATE CHAT PDF
 
 def generate_chat_pdf(messages):
@@ -635,45 +635,14 @@ if st.session_state.messages:
         mime="application/pdf",
         use_container_width=True
     )
-# Display conversation
-st.divider()
 
-for message_index, message in enumerate(st.session_state.messages):
 
-    with st.chat_message(message["role"]):
 
-        st.markdown(message["content"])
 
-        if message["role"] == "assistant":
-
-            copied = st_copy_button(
-                text=message["content"],
-                before_copy_label="📋 Copy Answer",
-                after_copy_label="✅ Copied!",
-                key=f"copy_answer_{message_index}"
-            )
-
-            if copied is True:
-                st.toast("Answer copied successfully!")
-
-            elif copied is False:
-                st.warning("Copy failed. Please try again.")
-            # TEXT TO SPEECH BUTTON
-
-            if st.button(
-                "🔊 Listen to Answer",
-                key=f"listen_answer_{message_index}"
-            ):
-
-                speak_text(message["content"])
 # JARVIS MAIN DASHBOARD
 
 st.markdown("# 🤖 JARVIS")
-
-st.markdown(
-    "### Your Personal AI Assistant"
-)
-
+st.markdown("### Your Personal AI Assistant")
 st.caption("How can I help you today?")
 
 col1, col2, col3 = st.columns(3)
@@ -703,7 +672,7 @@ if "voice_widget_id" not in st.session_state:
 # VOICE INPUT
 
 voice_text = speech_to_text(
-    language="en",
+    language="hi-IN",
     start_prompt="🎤 Start Voice Input",
     stop_prompt="⏹️ Stop Recording",
     just_once=True,
@@ -720,26 +689,23 @@ if voice_text:
     st.session_state.voice_widget_id += 1
     user_input = voice_text
 
-# Handle quick action prompts
+# QUICK ACTION PROMPTS
+
 if st.session_state.pending_prompt:
     user_input = st.session_state.pending_prompt
     st.session_state.pending_prompt = None
 
-# Generate response
+# GENERATE RESPONSE
+
 if user_input:
 
-    # Save user message
     st.session_state.messages.append({
         "role": "user",
         "content": user_input
     })
 
-    with st.chat_message("user"):
-        st.markdown(user_input)
-
-    with st.chat_message("assistant"):
-
-        with st.spinner("JARVIS is thinking..."):
+    
+    with st.spinner("JARVIS is thinking..."):
 
             try:
 
@@ -755,9 +721,7 @@ if user_input:
 
                     conversation.append({
                         "role": role,
-                        "parts": [
-                            {"text": message["content"]}
-                        ]
+                        "parts": [{"text": message["content"]}]
                     })
 
                 response = client.models.generate_content(
@@ -786,8 +750,6 @@ if user_input:
                 if not answer:
                     answer = "Sorry, I could not generate a response."
 
-                st.markdown(answer)
-
                 
 
                 st.session_state.messages.append({
@@ -800,6 +762,117 @@ if user_input:
             except Exception as e:
                 st.error(f"JARVIS Error: {e}")
 
+# DISPLAY CONVERSATION
+
 st.divider()
 
-st.caption("JARVIS © Personal AI Assistant")
+for message_index, message in enumerate(st.session_state.messages):
+
+    with st.chat_message(message["role"]):
+
+        st.markdown(message["content"])
+
+        if message["role"] == "assistant":
+
+            copied = st_copy_button(
+                text=message["content"],
+                before_copy_label="📋 Copy Answer",
+                after_copy_label="✅ Copied!",
+                key=f"copy_answer_{message_index}"
+            )
+
+            if copied is True:
+                st.toast("Answer copied successfully!")
+
+            elif copied is False:
+                st.warning("Copy failed. Please try again.")
+
+                       
+            
+            
+
+            # BROWSER TEXT TO SPEECH
+
+            speech_text = json.dumps(message["content"], ensure_ascii=False)
+            button_id = f"listenBtn_{message_index}"
+
+            speech_html = f"""
+            <button id="{button_id}"
+                style="
+                    background: #10243c;
+                    color: white;
+                    border: 1px solid #00bfff;
+                    padding: 10px 18px;
+                    border-radius: 8px;
+                    cursor: pointer;
+                    font-size: 14px;
+                ">
+                🔊 Listen to Answer
+            </button>
+
+            <script>
+            const btn = document.getElementById("{button_id}");
+
+            if (btn) {{
+                btn.onclick = function() {{
+                    const synth = window.speechSynthesis;
+
+                    if (!synth) {{
+                        btn.innerText = "Speech not supported";
+                        return;
+                    }}
+
+                    synth.cancel();
+
+                    const text = {speech_text};
+                    const voices = synth.getVoices();
+
+                    const voice = voices.find(v =>
+                        v.lang.toLowerCase().startsWith("en")
+                    );
+
+                    const words = text.split(/\\s+/);
+                    const chunks = [];
+                    let current = "";
+
+                    words.forEach(word => {{
+                        if ((current + " " + word).length > 180 && current) {{
+                            chunks.push(current);
+                            current = word;
+                        }} else {{
+                            current += (current ? " " : "") + word;
+                        }}
+                    }});
+
+                    if (current) chunks.push(current);
+
+                    btn.innerText = "🔊 Playing...";
+
+                    chunks.forEach((chunk, i) => {{
+                        const utterance = new SpeechSynthesisUtterance(chunk);
+                        utterance.lang = "en-US";
+                        utterance.rate = 0.9;
+                        utterance.volume = 1;
+
+                        if (voice) utterance.voice = voice;
+
+                        utterance.onend = () => {{
+                            if (i === chunks.length - 1) {{
+                                btn.innerText = "🔊 Listen to Answer";
+                                console.log("Full answer completed");
+                            }}
+                        }};
+
+                        utterance.onerror = (event) => {{
+                            console.error("TTS Error:", event.error);
+                            btn.innerText = "⚠️ Audio Error";
+                        }};
+
+                        synth.speak(utterance);
+                    }});
+                }};
+            }}
+            </script>
+            """
+
+            st.components.v1.html(speech_html, height=55)
